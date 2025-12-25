@@ -1,0 +1,120 @@
+# GitLab Helm Chart Values for Kind (Development/GitFlow)
+# Minimal resources configuration for local development
+
+global:
+  hosts:
+    domain: localhost
+    https: false
+    gitlab:
+      name: gitlab.localhost
+    registry:
+      name: registry.localhost
+    minio:
+      name: minio.localhost
+
+  ingress:
+    configureCertmanager: false
+    class: nginx
+    enabled: true
+    tls:
+      enabled: false
+
+  # Disable features not needed for GitFlow
+  grafana:
+    enabled: false
+
+  kas:
+    enabled: false
+
+  pages:
+    enabled: false
+
+# Disable cert-manager (not needed for local dev)
+certmanager:
+  installCRDs: false
+certmanager-issuer:
+  email: admin@localhost
+
+# Disable nginx-ingress (we use Kind's ingress)
+nginx-ingress:
+  enabled: false
+
+# Disable Prometheus
+prometheus:
+  install: false
+
+# GitLab Runner - enable for CI/CD
+gitlab-runner:
+  install: true
+  runners:
+    privileged: true
+
+# Registry
+registry:
+  enabled: true
+
+# Reduce resource usage for Kind
+gitlab:
+  webservice:
+    minReplicas: 1
+    maxReplicas: 1
+    resources:
+      limits:
+        memory: 2.5G
+      requests:
+        cpu: 300m
+        memory: 1.5G
+
+  sidekiq:
+    minReplicas: 1
+    maxReplicas: 1
+    resources:
+      limits:
+        memory: 1.5G
+      requests:
+        cpu: 100m
+        memory: 1G
+
+  gitaly:
+    resources:
+      limits:
+        memory: 1G
+      requests:
+        cpu: 100m
+        memory: 500M
+
+  gitlab-shell:
+    minReplicas: 1
+    maxReplicas: 1
+
+  toolbox:
+    enabled: true
+
+# PostgreSQL
+postgresql:
+  primary:
+    resources:
+      limits:
+        memory: 1G
+      requests:
+        cpu: 100m
+        memory: 512M
+
+# Redis
+redis:
+  master:
+    resources:
+      limits:
+        memory: 512M
+      requests:
+        cpu: 50m
+        memory: 256M
+
+# MinIO (object storage)
+minio:
+  resources:
+    limits:
+      memory: 512M
+    requests:
+      cpu: 50m
+      memory: 256M
